@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Задание 7 — Галерея</title>
+
+<style>
+* {
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+padding: 40px 15px;
+font-family: Arial, sans-serif;
+background: #f1f5f9;
+color: #183044;
+}
+
+h1 {
+text-align: center;
+margin-bottom: 12px;
+}
+
+.description {
+text-align: center;
+color: #64748b;
+margin-bottom: 35px;
+}
+
+.gallery {
+max-width: 1000px;
+margin: auto;
+display: grid;
+grid-template-columns: 45px minmax(0, 1fr) 45px;
+align-items: center;
+gap: 12px;
+}
+
+.arrow {
+border: none;
+border-radius: 50%;
+width: 42px;
+height: 42px;
+background: #2879a8;
+color: white;
+font-size: 26px;
+cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+background: #155477;
+}
+
+.arrow:disabled {
+opacity: 0.35;
+cursor: default;
+}
+
+.viewport {
+overflow: hidden;
+min-width: 0;
+}
+
+.track {
+display: flex;
+gap: 15px;
+transition: transform 0.4s ease;
+}
+
+.slide {
+flex: 0 0 calc((100% - 30px) / 3);
+overflow: hidden;
+background: white;
+border-radius: 12px;
+box-shadow: 0 4px 14px #00000012;
+}
+
+.slide img {
+display: block;
+width: 100%;
+aspect-ratio: 4 / 5;
+object-fit: cover;
+}
+
+.caption {
+padding: 12px;
+text-align: center;
+font-weight: bold;
+}
+
+.pager {
+display: flex;
+justify-content: center;
+gap: 10px;
+margin-top: 25px;
+}
+
+.dot {
+width: 12px;
+height: 12px;
+padding: 0;
+border: none;
+border-radius: 50%;
+background: #b8cbd8;
+cursor: pointer;
+}
+
+.dot.active {
+background: #2879a8;
+transform: scale(1.2);
+}
+
+.status {
+text-align: center;
+color: #64748b;
+margin-top: 15px;
+}
+
+@media (max-width: 700px) {
+body {
+padding: 25px 10px;
+}
+
+.gallery {
+grid-template-columns: 35px minmax(0, 1fr) 35px;
+gap: 6px;
+}
+
+.arrow {
+width: 34px;
+height: 34px;
+font-size: 22px;
+}
+
+.track {
+gap: 0;
+}
+
+.slide {
+flex-basis: 100%;
+}
+
+.slide img {
+aspect-ratio: 4 / 3;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Галерея изображений</h1>
+
+<p class="description">
+Адаптивный горизонтальный слайдер из 8 изображений
+</p>
+
+<section class="gallery">
+
+<button class="arrow" id="prev"
+aria-label="Предыдущая страница" disabled>
+&#8592;
+</button>
+
+<div class="viewport">
+<div class="track" id="track">
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo1/600/750"
+alt="Изображение 1">
+<div class="caption">Изображение 1</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo2/600/750"
+alt="Изображение 2">
+<div class="caption">Изображение 2</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo3/600/750"
+alt="Изображение 3">
+<div class="caption">Изображение 3</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo4/600/750"
+alt="Изображение 4">
+<div class="caption">Изображение 4</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo5/600/750"
+alt="Изображение 5">
+<div class="caption">Изображение 5</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo6/600/750"
+alt="Изображение 6">
+<div class="caption">Изображение 6</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo7/600/750"
+alt="Изображение 7">
+<div class="caption">Изображение 7</div>
+</div>
+
+<div class="slide">
+<img src="https://picsum.photos/seed/photo8/600/750"
+alt="Изображение 8">
+<div class="caption">Изображение 8</div>
+</div>
+
+</div>
+</div>
+
+<button class="arrow" id="next"
+aria-label="Следующая страница">
+&#8594;
+</button>
+
+</section>
+
+<div class="pager" id="pager"></div>
+
+<p class="status" id="status" aria-live="polite">
+Страница 1 из 3
+</p>
+
+<script>
+const track = document.getElementById('track');
+const slides = document.querySelectorAll('.slide');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const pager = document.getElementById('pager');
+const status = document.getElementById('status');
+
+let currentPage = 0;
+let perPage = getPerPage();
+
+function getPerPage() {
+return window.innerWidth <= 700 ? 1 : 3;
+}
+
+function pageCount() {
+return Math.ceil(slides.length / perPage);
+}
+
+function createPager() {
+pager.innerHTML = '';
+
+for (let i = 0; i < pageCount(); i++) {
+const dot = document.createElement('button');
+
+dot.className = 'dot';
+dot.setAttribute('aria-label', 'Страница ' + (i + 1));
+
+dot.addEventListener('click', () => {
+currentPage = i;
+updateSlider();
+});
+
+pager.appendChild(dot);
+}
+}
+
+function updateSlider() {
+const firstIndex = currentPage * perPage;
+const slideWidth = slides[0].getBoundingClientRect().width;
+const gap = parseFloat(getComputedStyle(track).gap) || 0;
+
+track.style.transform =
+`translateX(-${firstIndex * (slideWidth + gap)}px)`;
+
+document.querySelectorAll('.dot').forEach((dot, i) => {
+dot.classList.toggle('active', i === currentPage);
+dot.setAttribute('aria-current',
+i === currentPage ? 'page' : 'false');
+});
+
+status.textContent =
+`Страница ${currentPage + 1} из ${pageCount()}`;
+
+prev.disabled = currentPage === 0;
+next.disabled = currentPage === pageCount() - 1;
+}
+
+prev.addEventListener('click', () => {
+if (currentPage > 0) {
+currentPage--;
+updateSlider();
+}
+});
+
+next.addEventListener('click', () => {
+if (currentPage < pageCount() - 1) {
+currentPage++;
+updateSlider();
+}
+});
+
+window.addEventListener('resize', () => {
+const newPerPage = getPerPage();
+
+if (newPerPage !== perPage) {
+perPage = newPerPage;
+currentPage = 0;
+createPager();
+}
+
+updateSlider();
+});
+
+createPager();
+updateSlider();
+</script>
+
+</body>
+</html>
